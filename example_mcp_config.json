@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "web-scraper": {
+      "command": "python",
+      "args": ["/path/to/your/mcp/servers/portable_mcp_scraper.py"],
+      "description": "Portable MCP Web Scraper with two-step workflow efficiency"
+    }
+  }
+}
