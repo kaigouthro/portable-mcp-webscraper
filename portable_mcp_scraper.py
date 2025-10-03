@@ -189,14 +189,31 @@ def preview_html_structure(url: str, max_elements: int = 50) -> str:
     Get a clean HTML structure preview of a webpage for AI analysis.
     
     This tool provides a minimal, token-efficient preview of the HTML structure
-    that an AI can use to determine what content to scrape.
+    that an AI can use to determine what content to scrape. Use this FIRST before
+    scraping to analyze the page structure and determine appropriate filters.
     
-    Args:
-        url: The URL to analyze
-        max_elements: Maximum number of elements to include in preview (default: 50)
+    PARAMETERS:
+        url (str, required): The URL to analyze
+            Examples: "https://cursor.com/docs", "https://react.dev/learn"
+        
+        max_elements (int, optional): Maximum number of elements to include in preview
+            Default: 50
+            Range: 10-200 (recommended: 20-50 for most pages)
+            Higher values = more detail but more tokens
     
-    Returns:
+    USAGE EXAMPLES:
+        1. Basic analysis: preview_html_structure("https://example.com")
+        2. Detailed analysis: preview_html_structure("https://docs.example.com", 100)
+        3. Quick overview: preview_html_structure("https://site.com", 20)
+    
+    WORKFLOW:
+        Step 1: Use this tool to analyze page structure
+        Step 2: Review the output to identify relevant tags
+        Step 3: Use scrape_web_content with appropriate filters
+    
+    RETURNS:
         A structured preview showing HTML elements, attributes, and minimal text content
+        Format: <tagname> (attributes) - text content preview
     """
     try:
         preview = scraper.get_html_structure_preview(url, max_elements)
@@ -216,17 +233,46 @@ def scrape_web_content(
     Scrape web content with custom filtering for clean, focused output.
     
     This tool scrapes a webpage and returns clean Markdown content,
-    optionally filtered by specific HTML tags.
+    optionally filtered by specific HTML tags. Use AFTER preview_html_structure
+    to get clean, focused content based on the page analysis.
     
-    Args:
-        url: The URL to scrape
-        include_tags: List of HTML tags to include (e.g., ['h1', 'h2', 'p', 'div'])
-        exclude_tags: List of HTML tags to exclude (e.g., ['nav', 'footer', 'aside'])
-        save_to_file: Whether to save the content to a file
-        output_dir: Directory to save files (if save_to_file is True)
+    PARAMETERS:
+        url (str, required): The URL to scrape
+            Examples: "https://cursor.com/docs", "https://react.dev/learn"
+        
+        include_tags (List[str], optional): HTML tags to include in the output
+            Default: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'section', 'article', 'main', 'ul', 'ol', 'li', 'table', 'code', 'pre', 'a', 'img']
+            Common values: ['h1', 'h2', 'h3', 'p', 'div', 'section', 'article', 'main', 'ul', 'ol', 'li', 'table', 'code', 'pre', 'a', 'img', 'span', 'strong', 'em']
+            Examples: ['h1', 'h2', 'h3', 'p'] for just headings and paragraphs
+        
+        exclude_tags (List[str], optional): HTML tags to exclude from the output
+            Default: ['script', 'style', 'nav', 'header', 'footer', 'aside', 'button', 'form', 'input']
+            Common values: ['script', 'style', 'nav', 'header', 'footer', 'aside', 'button', 'form', 'input', 'ad', 'banner', 'popup', 'modal', 'overlay']
+            Examples: ['nav', 'footer', 'aside', 'script', 'style'] to remove navigation and scripts
+        
+        save_to_file (bool, optional): Whether to save the content to a file
+            Default: False
+            True: Saves content to a .md file in the output directory
+            False: Returns content as string only
+        
+        output_dir (str, optional): Directory to save files when save_to_file is True
+            Default: "./scraped_content"
+            Examples: "./docs", "./output", "./scraped_content"
     
-    Returns:
-        Clean Markdown content of the scraped webpage
+    USAGE EXAMPLES:
+        1. Basic scraping: scrape_web_content("https://example.com")
+        2. Filtered content: scrape_web_content("https://docs.com", include_tags=['h1', 'h2', 'p'], exclude_tags=['nav', 'footer'])
+        3. Save to file: scrape_web_content("https://site.com", save_to_file=True, output_dir="./docs")
+        4. Documentation only: scrape_web_content("https://docs.com", include_tags=['h1', 'h2', 'h3', 'p', 'code', 'pre'], exclude_tags=['nav', 'footer', 'aside', 'script', 'style'])
+    
+    FILTERING TIPS:
+        - Use preview_html_structure first to see what tags are available
+        - For documentation: include ['h1', 'h2', 'h3', 'p', 'code', 'pre', 'ul', 'ol', 'li']
+        - For articles: include ['h1', 'h2', 'h3', 'p', 'blockquote', 'ul', 'ol', 'li']
+        - Always exclude ['script', 'style', 'nav', 'footer', 'aside'] for clean content
+    
+    RETURNS:
+        Clean Markdown content of the scraped webpage, optionally saved to file
     """
     try:
         # Default filters for documentation
@@ -281,18 +327,58 @@ def scrape_documentation_site(
     Scrape an entire documentation site with intelligent crawling.
     
     This tool crawls a documentation site, following internal links,
-    and scrapes clean content from multiple pages.
+    and scrapes clean content from multiple pages. Perfect for extracting
+    complete documentation sets with minimal effort.
     
-    Args:
-        base_url: The base URL of the documentation site
-        max_pages: Maximum number of pages to scrape (default: 10)
-        include_tags: List of HTML tags to include
-        exclude_tags: List of HTML tags to exclude
-        save_to_files: Whether to save each page to a separate file
-        output_dir: Directory to save files
+    PARAMETERS:
+        base_url (str, required): The base URL of the documentation site
+            Examples: "https://cursor.com/docs", "https://react.dev/learn", "https://docs.python.org"
+        
+        max_pages (int, optional): Maximum number of pages to scrape
+            Default: 10
+            Range: 1-100 (recommended: 5-20 for most sites)
+            Higher values = more content but longer processing time
+        
+        include_tags (List[str], optional): HTML tags to include in the output
+            Default: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'section', 'article', 'main', 'ul', 'ol', 'li', 'table', 'code', 'pre', 'a', 'img']
+            Common values: ['h1', 'h2', 'h3', 'p', 'div', 'section', 'article', 'main', 'ul', 'ol', 'li', 'table', 'code', 'pre', 'a', 'img', 'span', 'strong', 'em']
+            Examples: ['h1', 'h2', 'h3', 'p', 'code', 'pre'] for documentation focus
+        
+        exclude_tags (List[str], optional): HTML tags to exclude from the output
+            Default: ['script', 'style', 'nav', 'header', 'footer', 'aside', 'button', 'form', 'input']
+            Common values: ['script', 'style', 'nav', 'header', 'footer', 'aside', 'button', 'form', 'input', 'ad', 'banner', 'popup', 'modal', 'overlay']
+            Examples: ['nav', 'footer', 'aside', 'script', 'style', 'button'] for clean content
+        
+        save_to_files (bool, optional): Whether to save each page to a separate file
+            Default: True
+            True: Saves each page as a separate .md file
+            False: Returns all content as a single string
+        
+        output_dir (str, optional): Directory to save files when save_to_files is True
+            Default: "./documentation"
+            Examples: "./docs", "./output", "./scraped_docs"
     
-    Returns:
-        Summary of scraped content with links to saved files
+    USAGE EXAMPLES:
+        1. Basic site scraping: scrape_documentation_site("https://docs.example.com")
+        2. Limited pages: scrape_documentation_site("https://docs.com", max_pages=5)
+        3. Custom filters: scrape_documentation_site("https://docs.com", include_tags=['h1', 'h2', 'p'], exclude_tags=['nav', 'footer'])
+        4. Save to specific directory: scrape_documentation_site("https://docs.com", save_to_files=True, output_dir="./my_docs")
+        5. Documentation focus: scrape_documentation_site("https://docs.com", include_tags=['h1', 'h2', 'h3', 'p', 'code', 'pre'], exclude_tags=['nav', 'footer', 'aside', 'script', 'style'])
+    
+    WORKFLOW RECOMMENDATION:
+        Step 1: Use preview_html_structure on the main page to understand structure
+        Step 2: Use scrape_documentation_site with appropriate filters
+        Step 3: Review the output and adjust filters if needed
+    
+    FILTERING TIPS:
+        - For documentation: include ['h1', 'h2', 'h3', 'p', 'code', 'pre', 'ul', 'ol', 'li']
+        - For articles: include ['h1', 'h2', 'h3', 'p', 'blockquote', 'ul', 'ol', 'li']
+        - Always exclude ['script', 'style', 'nav', 'footer', 'aside'] for clean content
+        - Start with max_pages=5 to test, then increase if needed
+    
+    RETURNS:
+        Summary of scraped content with file paths and page information
+        Format: "Scraped X pages. Files saved to: [list of files]"
     """
     try:
         driver = scraper._initialize_driver()

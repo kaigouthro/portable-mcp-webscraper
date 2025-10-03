@@ -136,6 +136,7 @@ summary = scrape_documentation_site(
 - **`install.py`** - Automated installation script
 - **`test_mcp_server.py`** - Test script
 - **`requirements.txt`** - Python dependencies
+- **`USAGE_GUIDE.md`** - **📚 Complete usage guide with examples**
 - **`PORTABLE_PACKAGE.md`** - Detailed package information
 - **`SUCCESS_SUMMARY.md`** - What this package provides
 
